@@ -1,79 +1,130 @@
-import ctypes
-import json
+"""
+Aventuras na Floresta - jogo 2D em OpenGL moderno (PyOpenGL + GLFW)
+
+Onde está cada requisito (veja também REQUISITOS.md):
+    graficos/vao_vbo/         -> VBO, VAO e os vértices dos objetos
+    graficos/shaders/         -> vertex shader, fragment shader e o código que compila
+    graficos/transformacoes/  -> matrizes (translação, rotação, escala) e projeção ortográfica
+    graficos/texturas/        -> carregar texturas
+    graficos/animacoes/       -> contas das animações
+    config.py                 -> números para a modificação ao vivo
+
+Resto do jogo:
+    logica/    -> regras do jogo        telas/  -> desenho de cada tela
+    entrada/   -> teclado e mouse       som/    -> música e efeitos
+    arquivos.py -> caminhos das imagens, mapas e shaders
+"""
 import glfw
-import numpy as np
-from OpenGL.GL import *
-from OpenGL.GL.shaders import compileProgram, compileShader
 
-CELULA = 60
-CORES = {0: (0.80, 0.72, 0.55), 1: (0.35, 0.35, 0.40), 2: (0.20, 0.60, 0.25), 3: (0.55, 0.25, 0.85)}
-
-VERT = """#version 330 core
-layout (location = 0) in vec2 pos;
-layout (location = 1) in vec3 cor;
-uniform vec2 tam;
-out vec3 c;
-void main() {
-    vec2 p = pos / tam * 2.0 - 1.0;
-    gl_Position = vec4(p.x, -p.y, 0.0, 1.0);
-    c = cor;
-}"""
-
-FRAG = """#version 330 core
-in vec3 c;
-out vec4 saida;
-void main() { saida = vec4(c, 1.0); }"""
-
-
-def ler_mapa(caminho):
-    with open(caminho, encoding="utf-8") as f:
-        return json.load(f)["matriz"]
+import arquivos
+import config
+from entrada import mouse, teclado
+from graficos.janela import criar_janela, limpar_tela
+from graficos.shaders import shader
+from graficos.texturas.texturas_do_jogo import Texturas
+from graficos.transformacoes import projecao
+from logica.atualizar import atualizar_jogo
+from logica.estado import Estado
+from logica.fases import preparar_fase
+from logica.mapa import ler_mapa
+from logica.pausa import tempo_de_jogo
+from som.sons import atualizar_musica, encerrar_som, iniciar_som
+from telas.hud import Hud
+from telas.tela_como_jogar import TelaComoJogar
+from telas.tela_configuracoes import TelaConfiguracoes
+from telas.tela_fim_de_jogo import TelaFimDeJogo
+from telas.tela_inicio import TelaInicio
+from telas.tela_jogo import TelaJogo
+from telas.tela_pausa import TelaPausa
+from telas.tela_selecao import TelaSelecao
+from telas.tela_vitoria import TelaVitoria
 
 
-def desenhar_mapa(matriz):
-    linhas, colunas = len(matriz), len(matriz[0])
+def main():
+    matriz = ler_mapa(arquivos.MAPAS[0])
+    linhas = len(matriz)
+    colunas = len(matriz[0])
 
-    glfw.init()
-    glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 3)
-    glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 3)
-    glfw.window_hint(glfw.OPENGL_PROFILE, glfw.OPENGL_CORE_PROFILE)
-    janela = glfw.create_window(colunas * CELULA, linhas * CELULA, "Mapa", None, None)
-    glfw.make_context_current(janela)
+    janela = criar_janela(colunas * config.CELULA, linhas * config.CELULA, config.TITULO_DA_JANELA)
+    shader.criar_programa()
+    texturas = Texturas()
+    iniciar_som()
 
-    # Cada quadrado = 2 triângulos. Cada vértice = x, y, r, g, b
-    b = 0.03  # borda que forma a grade
-    vertices = []
-    for i in range(linhas):
-        for j in range(colunas):
-            cor = CORES[matriz[i][j]]
-            esquerda, direita = j + b, j + 1 - b
-            topo, base = i + b, i + 1 - b
+    estado = Estado(matriz)
+    preparar_fase(estado, 0)
 
-            vertices += [esquerda, topo, *cor,  direita, topo, *cor,  direita, base, *cor]  # triângulo 1
-            vertices += [esquerda, topo, *cor,  direita, base, *cor,  esquerda, base, *cor]  # triângulo 2
-    vertices = np.array(vertices, dtype=np.float32)
+    tela_jogo = TelaJogo(linhas, colunas)
+    hud = Hud(linhas, colunas)
+    tela_inicio = TelaInicio(linhas, colunas)
+    tela_como_jogar = TelaComoJogar(linhas, colunas)
+    tela_selecao = TelaSelecao(linhas, colunas)
+    tela_vitoria = TelaVitoria(linhas, colunas)
+    tela_fim_de_jogo = TelaFimDeJogo(linhas, colunas)
+    tela_pausa = TelaPausa(linhas, colunas)
+    tela_configuracoes = TelaConfiguracoes(linhas, colunas)
 
-    glBindVertexArray(glGenVertexArrays(1))
-    glBindBuffer(GL_ARRAY_BUFFER, glGenBuffers(1))
-    glBufferData(GL_ARRAY_BUFFER, vertices.nbytes, vertices, GL_STATIC_DRAW)
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 20, ctypes.c_void_p(0))
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 20, ctypes.c_void_p(8))
-    glEnableVertexAttribArray(0)
-    glEnableVertexAttribArray(1)
-
-    programa = compileProgram(compileShader(VERT, GL_VERTEX_SHADER), compileShader(FRAG, GL_FRAGMENT_SHADER))
-    glUseProgram(programa)
-    glUniform2f(glGetUniformLocation(programa, "tam"), colunas, linhas)
-    glClearColor(0.1, 0.1, 0.1, 1)  # cor da grade
+    teclado.configurar_teclado(janela, estado)
 
     while not glfw.window_should_close(janela):
-        glViewport(0, 0, *glfw.get_framebuffer_size(janela))
-        glClear(GL_COLOR_BUFFER_BIT)
-        glDrawArrays(GL_TRIANGLES, 0, len(vertices) // 5)
+        # o relógio do jogo não anda durante a pausa
+        agora = tempo_de_jogo(estado)
+
+        mostrar_barra = estado.tela_atual == "jogo" or estado.tela_atual == "pausa"
+        area = projecao.ajustar_camera(janela, linhas, colunas, mostrar_barra)
+        limpar_tela()
+
+        mouse.atualizar_mouse(estado, janela, area)
+
+        # o mapa fica atrás de todas as telas
+        tela_jogo.desenhar_mapa(estado, texturas)
+
+        if estado.tela_atual == "jogo":
+            direcao = teclado.direcao_apertada(janela)
+            atualizar_jogo(estado, direcao, agora)
+
+        if estado.tela_atual == "jogo":
+            tela_jogo.desenhar_objetos(estado, texturas, agora)
+            hud.desenhar(estado, texturas, agora)
+
+        elif estado.tela_atual == "pausa":
+            # o jogo aparece congelado atrás do painel
+            tela_jogo.desenhar_objetos(estado, texturas, agora)
+            hud.desenhar(estado, texturas, agora)
+            tela_pausa.desenhar(estado, texturas)
+            tela_pausa.tratar_mouse(estado)
+
+        elif estado.tela_atual == "inicio":
+            tela_inicio.desenhar(estado, texturas)
+            tela_inicio.tratar_mouse(estado)
+
+        elif estado.tela_atual == "como_jogar":
+            tela_como_jogar.desenhar(estado, texturas)
+            tela_como_jogar.tratar_mouse(estado)
+
+        elif estado.tela_atual == "configuracoes":
+            tela_configuracoes.desenhar(estado, texturas)
+            tela_configuracoes.tratar_mouse(estado)
+
+        elif estado.tela_atual == "selecao":
+            tela_selecao.desenhar(estado, texturas)
+            tela_selecao.tratar_mouse(estado)
+
+        elif estado.tela_atual == "vitoria":
+            tela_vitoria.desenhar(estado, texturas)
+            tela_vitoria.tratar_mouse(estado)
+
+        elif estado.tela_atual == "fim_de_jogo":
+            tela_fim_de_jogo.desenhar(estado, texturas)
+            tela_fim_de_jogo.tratar_mouse(estado)
+
+        atualizar_musica(estado.tela_atual)
+
         glfw.swap_buffers(janela)
         glfw.poll_events()
 
+    encerrar_som()
     glfw.terminate()
 
 
-desenhar_mapa(ler_mapa("mapas/mapa1.json"))
+if __name__ == "__main__":
+    main()
