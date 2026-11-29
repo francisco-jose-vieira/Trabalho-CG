@@ -1,5 +1,5 @@
 {
-  "legenda": "0 chão | 1 muro | 2 arbusto | 3 portal (o jogo esconde o portal embaixo de um arbusto sorteado)",
+  "legenda": "0 chão | 1 muro | 2 arbusto | 3 portal",
   "matriz": [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     [1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1],
