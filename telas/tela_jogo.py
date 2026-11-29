@@ -86,10 +86,9 @@ class TelaJogo:
         self.desenhar_personagem(estado, texturas, agora)
 
     def desenhar_personagem(self, estado, texturas, agora):
-        """[REQUISITO] TRANSFORMAÇÃO DINÂMICA: translação, rotação e espelho."""
-        if not animacao.personagem_aparece(agora, estado.invencivel_ate):
-            return
-
+        """[REQUISITO] TRANSFORMAÇÃO DINÂMICA: translação, rotação e espelho.
+        [DESAFIO ADICIONAL] depois de levar dano, o fragment shader deixa o personagem vermelho.
+        """
         antes = estado.personagem_antes
         agora_em = estado.personagem
         x, y = animacao.posicao_suave(antes[0], antes[1], agora_em[0], agora_em[1],
@@ -97,4 +96,7 @@ class TelaJogo:
         pulo, angulo = animacao.efeito_de_caminhada(antes[0], antes[1], agora_em[0], agora_em[1],
                                                     estado.hora_ultimo_passo, estado.duracao_do_passo, agora)
         shader.posicionar(x, y - pulo, angulo=angulo, espelho=estado.espelho_personagem)
+
+        shader.mudar_vermelho(animacao.forca_do_vermelho(agora, estado.invencivel_ate))
         desenhar_imagem(self.vao_personagem, texturas.personagens[estado.personagem_escolhido])
+        shader.mudar_vermelho(0)

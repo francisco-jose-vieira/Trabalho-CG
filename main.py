@@ -52,6 +52,7 @@ def main():
     while not glfw.window_should_close(janela) and not estado.fechar_jogo:
         # o relógio do jogo não anda durante a pausa
         agora = tempo_de_jogo(estado)
+        shader.mudar_tempo(agora)
 
         mostrar_barra = estado.tela_atual == "jogo" or estado.tela_atual == "pausa"
         area = projecao.ajustar_camera(janela, linhas, colunas, mostrar_barra)

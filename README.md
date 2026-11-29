@@ -54,10 +54,15 @@ python main.py
 
 ## Como jogar
 
+- **Tela inicial:**
+  - **JOGAR:** escolhe o personagem e começa;
+  - **COMO JOGAR:** mostra as instruções;
+  - **CONFIGURAÇÕES:** liga e desliga a música e os sons;
+  - **SAIR:** fecha o jogo.
 - **Objetivo:** passar pelas 4 fases. Em cada uma, derrote os 3 inimigos e entre no portal.
 - **Bomba:** explode depois de 2 segundos, em cruz. Destrói arbustos e derrota inimigos, mas também tira vida de você.
 - **Portal:** fica escondido embaixo de um arbusto sorteado. Ele aparece transparente (fechado) e só funciona depois que todos os inimigos forem derrotados.
-- **Vidas:** você tem 3 corações. Encostar num inimigo ou ser pego pela explosão tira 1. Depois disso, o personagem pisca e fica alguns instantes sem levar dano. Cada mapa tem 1 coração escondido num arbusto, que devolve 1 vida.
+- **Vidas:** você tem 3 corações. Encostar num inimigo ou ser pego pela explosão tira 1. Depois disso, o personagem fica vermelho e passa alguns instantes sem levar dano. Cada mapa tem 1 coração escondido num arbusto, que devolve 1 vida.
 - **Poderes (perdidos ao trocar de fase):**
   - item de bomba: +1 bomba ao mesmo tempo, até 5;
   - raio: mais velocidade, até o nível 5.
@@ -80,7 +85,7 @@ O mapa inteiro fica num VAO só, com um quadrado por célula.
 
 ### Shaders — `graficos/shaders/`
 - **`vertex.glsl`:** aplica `gl_Position = projecao * modelo * vec4(pos, 0, 1)`.
-- **`fragment.glsl`:** pega a cor da textura e multiplica o alfa pela `opacidade`. Isso é usado nos efeitos de transparência: explosão sumindo, portal fechado e aviso de fase.
+- **`fragment.glsl`:** pega a cor da textura e multiplica o alfa pela `opacidade`. Isso é usado nos efeitos de transparência: explosão sumindo, portal fechado e aviso de fase. Também faz o efeito de dano, explicado no desafio adicional.
 - **`shader.py`:** lê e compila os dois shaders e envia os uniforms `modelo`, `projecao` e `opacidade`.
 
 ### Transformações geométricas — `graficos/transformacoes/matrizes.py`
@@ -101,13 +106,18 @@ Tudo depende do tempo e é atualizado a cada quadro:
 - caminhada suave com pulinho e inclinação;
 - bomba pulsando e coração batendo;
 - explosão sumindo aos poucos;
-- personagem piscando quando invencível;
+- personagem vermelho e pulsando depois de levar dano;
 - aviso "FASE X" sumindo.
 
 O jogo tem um relógio próprio que **congela durante a pausa**.
 
-### Desafio adicional
-_(a definir)_
+### Desafio adicional: efeitos com shaders — `graficos/shaders/fragment.glsl`
+Quando o personagem leva dano, ele **fica vermelho e o vermelho pulsa** até o fim do tempo invencível. O efeito é **calculado no fragment shader**, pixel por pixel:
+1. **Pulso:** um seno do tempo (uniform `tempo`) faz o vermelho variar entre 40% e 100% da força.
+2. **Brilho do pixel:** o shader calcula o brilho de cada pixel (`dot(rgb, vec3(0.30, 0.59, 0.11))`) e cria um vermelho com esse mesmo brilho. Assim, o contorno e as sombras do desenho continuam aparecendo.
+3. **Mistura:** `mix()` combina a cor da textura com esse vermelho, de acordo com a força (uniform `vermelho`).
+
+A força começa alta no momento do dano e cai até 0. Ela é calculada em `forca_do_vermelho()` ([graficos/animacoes/animacao.py](graficos/animacoes/animacao.py)) e enviada pelo `mudar_vermelho()` de [graficos/shaders/shader.py](graficos/shaders/shader.py). Para ajustar, use `INTENSIDADE_DO_VERMELHO` e `PULSOS_DO_VERMELHO` no `config.py`.
 
 ---
 
@@ -129,8 +139,8 @@ assets/          imagens (mapa, personagens, bombas, itens, hud, telas) e sons
 ### Mudar o jogo
 Os valores principais ficam em [config.py](config.py). Alguns exemplos:
 - `TEMPO_PASSO_INIMIGO`: velocidade dos inimigos;
-- `VELOCIDADE_MAXIMA`: nível máximo de velocidade do personagem;
-- `BOMBAS_MAXIMO`: máximo de bombas;
+- `VELOCIDADE_INICIAL` e `VELOCIDADE_MAXIMA`: nível de velocidade do personagem no começo da fase e o máximo;
+- `BOMBAS_INICIAIS` e `BOMBAS_MAXIMO`: bombas ao mesmo tempo no começo da fase e o máximo;
 - `VIDAS_INICIAIS`: corações;
 - `PULSO_DA_BOMBA`: escala da bomba pulsando;
 - `INCLINACAO_DO_PASSO`: rotação ao andar;

@@ -2,12 +2,12 @@
 import math
 
 import config
+from logica import regras
 
 # detalhes das animações (o tamanho do pulinho, da inclinação e do pulso fica no config.py)
 PULSOS_POR_SEGUNDO = 2      # bomba aumentando e diminuindo
 BATIDA_DO_CORACAO = 0.08    # escala do coração no chão
 BATIDAS_POR_SEGUNDO = 1.5
-PISCADAS_POR_SEGUNDO = 5    # personagem invencível
 TEMPO_DA_EXPLOSAO = 1.0     # segundos até a explosão sumir
 TEMPO_EXPLOSAO_FORTE = 0.3  # segundos em que a explosão fica inteira antes de começar a sumir
 TEMPO_AVISO_DE_FASE = 2.0   # segundos do aviso "FASE X"
@@ -82,10 +82,14 @@ def opacidade_do_aviso_de_fase(tempo_do_aviso):
     return 1 - (tempo_do_aviso - metade) / metade
 
 
-def personagem_aparece(agora, invencivel_ate):
-    """Pisca enquanto está invencível."""
-    if agora >= invencivel_ate:
-        return True
-    if int(agora * PISCADAS_POR_SEGUNDO * 2) % 2 == 1:
-        return False
-    return True
+def forca_do_vermelho(agora, invencivel_ate):
+    """Força do efeito de dano (vai para o fragment shader): forte logo depois do dano
+    e diminuindo até 0 no fim do tempo invencível.
+    """
+    tempo_que_falta = invencivel_ate - agora
+    if tempo_que_falta <= 0:
+        return 0
+    parte_que_falta = tempo_que_falta / regras.TEMPO_INVENCIVEL
+    if parte_que_falta > 1:
+        parte_que_falta = 1
+    return parte_que_falta * config.INTENSIDADE_DO_VERMELHO

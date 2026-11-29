@@ -24,3 +24,5 @@ PULSO_DA_BOMBA = 0.1        # escala (0.1 = 10%)
 
 # ---------------- SHADER
 OPACIDADE_PORTAL_FECHADO = 0.55
+INTENSIDADE_DO_VERMELHO = 0.85  # efeito de dano: 0 = sem vermelho, 1 = vermelho total
+PULSOS_DO_VERMELHO = 4          # quantas vezes por segundo o vermelho pulsa
