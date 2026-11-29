@@ -1,4 +1,5 @@
 import config
+from logica import regras
 
 
 class Estado:
@@ -13,14 +14,15 @@ class Estado:
         # "inicio", "como_jogar", "configuracoes", "selecao", "jogo", "pausa", "vitoria" ou "fim_de_jogo"
         self.tela_atual = "inicio"
         self.personagem_escolhido = 0
+        self.fechar_jogo = False          # botão SAIR da tela inicial
 
         self.tempo_pausado = 0            # soma do tempo que o jogo ficou pausado
         self.hora_da_pausa = 0
 
-        self.personagem = list(config.INICIO)        # [linha, coluna]
-        self.personagem_antes = list(config.INICIO)  # célula de onde saiu no último passo
+        self.personagem = list(regras.INICIO)        # [linha, coluna]
+        self.personagem_antes = list(regras.INICIO)  # célula de onde saiu no último passo
         self.hora_ultimo_passo = -10
-        self.duracao_do_passo = config.TEMPO_ENTRE_PASSOS
+        self.duracao_do_passo = regras.TEMPO_ENTRE_PASSOS
         self.espelho_personagem = 1       # 1 = normal, -1 = virado
         self.vidas = config.VIDAS_INICIAIS
         self.invencivel_ate = 0

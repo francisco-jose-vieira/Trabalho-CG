@@ -1,7 +1,7 @@
 import json
 import random
 
-import config
+from logica import regras
 
 
 def ler_mapa(caminho):
@@ -28,20 +28,20 @@ def calcular_explosao(matriz, linha, coluna, alcance):
             if i < 0 or i >= linhas or j < 0 or j >= colunas:
                 break
 
-            if matriz[i][j] == config.MURO:
+            if matriz[i][j] == regras.MURO:
                 continue
 
             celulas.append([i, j])
 
-            if matriz[i][j] == config.ARBUSTO:
-                matriz[i][j] = config.CHAO
+            if matriz[i][j] == regras.ARBUSTO:
+                matriz[i][j] = regras.CHAO
                 arbustos_destruidos.append([i, j])
 
     return celulas, arbustos_destruidos
 
 
 def longe_do_inicio(linha, coluna):
-    distancia = abs(linha - config.INICIO[0]) + abs(coluna - config.INICIO[1])
+    distancia = abs(linha - regras.INICIO[0]) + abs(coluna - regras.INICIO[1])
     if distancia > 3:
         return True
     return False
@@ -52,7 +52,7 @@ def sortear_arbustos(matriz, quantidade):
     arbustos = []
     for i in range(len(matriz)):
         for j in range(len(matriz[0])):
-            if matriz[i][j] == config.ARBUSTO and longe_do_inicio(i, j):
+            if matriz[i][j] == regras.ARBUSTO and longe_do_inicio(i, j):
                 arbustos.append([i, j])
 
     escolhidos = []
@@ -67,7 +67,7 @@ def sortear_poderes_de_velocidade(matriz, quantidade):
     lugares_livres = []
     for i in range(len(matriz)):
         for j in range(len(matriz[0])):
-            if matriz[i][j] == config.CHAO and longe_do_inicio(i, j):
+            if matriz[i][j] == regras.CHAO and longe_do_inicio(i, j):
                 lugares_livres.append([i, j])
 
     poderes = []

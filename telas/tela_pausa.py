@@ -1,5 +1,4 @@
 """Tela de pausa (ESC durante o jogo): continuar, reiniciar, ligar/desligar música e sons, e sair para a tela inicial."""
-import config
 from graficos.shaders import shader
 from graficos.desenho import desenhar_botao, desenhar_imagem
 from graficos.vao_vbo.geometria import quadrado, quadrado_gigante
@@ -8,6 +7,7 @@ from logica.fases import reiniciar_fase, reiniciar_jogo
 from logica.pausa import continuar
 from som import sons
 from telas.botao import Botao, botoes_de_som_lado_a_lado, imagens_do_botao_de_som
+from telas import medidas
 
 
 class TelaPausa:
@@ -18,25 +18,25 @@ class TelaPausa:
 
         self.vao_sombra = criar_vao(quadrado_gigante(linhas, colunas))
 
-        painel_topo = centro_y - config.PAUSA_ALTURA / 2
-        self.vao_painel = criar_vao(quadrado(centro_x - config.PAUSA_LARGURA / 2, painel_topo,
-                                             centro_x + config.PAUSA_LARGURA / 2,
-                                             centro_y + config.PAUSA_ALTURA / 2))
+        painel_topo = centro_y - medidas.PAUSA_ALTURA / 2
+        self.vao_painel = criar_vao(quadrado(centro_x - medidas.PAUSA_LARGURA / 2, painel_topo,
+                                             centro_x + medidas.PAUSA_LARGURA / 2,
+                                             centro_y + medidas.PAUSA_ALTURA / 2))
 
         # topo de cada uma das 4 linhas de botões
         linha = []
         for k in range(4):
-            linha.append(painel_topo + config.PAUSA_PRIMEIRO_BOTAO + k * config.PAUSA_ESPACO_ENTRE_BOTOES)
+            linha.append(painel_topo + medidas.PAUSA_PRIMEIRO_BOTAO + k * medidas.PAUSA_ESPACO_ENTRE_BOTOES)
 
-        esquerda = centro_x - config.BOTAO_LARGURA / 2
+        esquerda = centro_x - medidas.BOTAO_LARGURA / 2
         musica, efeitos = botoes_de_som_lado_a_lado(centro_x, linha[2])
 
         self.botoes = [
-            Botao("continuar", esquerda, linha[0], config.BOTAO_LARGURA),
-            Botao("reiniciar", esquerda, linha[1], config.BOTAO_LARGURA),
+            Botao("continuar", esquerda, linha[0], medidas.BOTAO_LARGURA),
+            Botao("reiniciar", esquerda, linha[1], medidas.BOTAO_LARGURA),
             musica,
             efeitos,
-            Botao("sair", esquerda, linha[3], config.BOTAO_LARGURA),
+            Botao("sair", esquerda, linha[3], medidas.BOTAO_LARGURA),
         ]
 
     def imagem_do_botao(self, texturas, nome):

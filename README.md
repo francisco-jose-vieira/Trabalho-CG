@@ -68,7 +68,7 @@ python main.py
 
 ## Recursos gráficos utilizados
 
-O guia [REQUISITOS.md](REQUISITOS.md) mostra a função exata de cada item. No código, os pontos estão marcados com `[REQUISITO]`.
+No código, os pontos estão marcados com `[REQUISITO]`.
 
 ### Representação de objetos, VBO e VAO — `graficos/vao_vbo/`
 Todo objeto (célula do mapa, personagem, bomba, botão) é um **quadrado formado por 2 triângulos** (`GL_TRIANGLES`). Cada vértice tem 4 números: posição `(x, y)` e coordenada de textura `(u, v)`.
@@ -115,7 +115,7 @@ _(a definir)_
 
 ```
 main.py          inicia o jogo e roda o loop principal
-config.py        constantes ajustáveis (velocidade, bombas, vidas, tempos, volumes...)
+config.py        constantes principais (vidas, bombas, velocidade, animações, volumes)
 arquivos.py      caminhos das imagens, mapas, sons e shaders
 graficos/        OpenGL: vao_vbo/, shaders/, transformacoes/, texturas/, animacoes/, janela, desenho
 logica/          regras: estado, fases, mapa, inimigos (busca em largura), pausa, atualização
@@ -127,14 +127,19 @@ assets/          imagens (mapa, personagens, bombas, itens, hud, telas) e sons
 ```
 
 ### Mudar o jogo
-Os valores ficam em [config.py](config.py). Alguns exemplos:
-- `TEMPO_ENTRE_PASSOS`: velocidade do personagem;
+Os valores principais ficam em [config.py](config.py). Alguns exemplos:
 - `TEMPO_PASSO_INIMIGO`: velocidade dos inimigos;
+- `VELOCIDADE_MAXIMA`: nível máximo de velocidade do personagem;
 - `BOMBAS_MAXIMO`: máximo de bombas;
 - `VIDAS_INICIAIS`: corações;
 - `PULSO_DA_BOMBA`: escala da bomba pulsando;
 - `INCLINACAO_DO_PASSO`: rotação ao andar;
 - `VOLUME_DA_MUSICA`: volume da música.
+
+Valores secundários ficam em outros arquivos:
+- **[logica/regras.py](logica/regras.py):** velocidade base do personagem (`TEMPO_ENTRE_PASSOS`), chance de item e tempo invencível.
+- **[telas/medidas.py](telas/medidas.py):** tamanhos e posições de botões e painéis.
+- **[graficos/animacoes/animacao.py](graficos/animacoes/animacao.py):** detalhes das animações.
 
 Para criar um mapa novo, faça um JSON de 21 x 11 na pasta `mapas/` e adicione o caminho na lista `MAPAS` de `arquivos.py`.
 

@@ -5,6 +5,8 @@ from logica.fases import verificar_portal
 from logica.inimigos import criar_inimigos, mover_inimigos
 from logica.mapa import calcular_explosao
 from som.sons import tocar_explosao
+from graficos.animacoes import animacao
+from logica import regras
 
 
 def atualizar_jogo(estado, direcao, agora):
@@ -32,12 +34,12 @@ def atualizar_jogo(estado, direcao, agora):
 def perder_vida(estado, agora):
     if agora >= estado.invencivel_ate:
         estado.vidas = estado.vidas - 1
-        estado.invencivel_ate = agora + config.TEMPO_INVENCIVEL
+        estado.invencivel_ate = agora + regras.TEMPO_INVENCIVEL
 
 
 def mover_personagem(estado, direcao, agora):
     """Anda uma célula a cada 'tempo_entre_passos' enquanto a tecla estiver apertada."""
-    tempo_entre_passos = config.TEMPO_ENTRE_PASSOS - (estado.nivel_velocidade - 1) * config.REDUCAO_POR_PODER
+    tempo_entre_passos = regras.TEMPO_ENTRE_PASSOS - (estado.nivel_velocidade - 1) * regras.REDUCAO_POR_PODER
 
     if direcao is None:
         return
@@ -48,7 +50,7 @@ def mover_personagem(estado, direcao, agora):
     nova_coluna = estado.personagem[1] + direcao[1]
 
     # [REQUISITO] COLISÃO com muros e arbustos
-    if estado.matriz[nova_linha][nova_coluna] not in config.PASSAVEL:
+    if estado.matriz[nova_linha][nova_coluna] not in regras.PASSAVEL:
         return
 
     estado.personagem_antes = [estado.personagem[0], estado.personagem[1]]
@@ -140,7 +142,7 @@ def explodir(estado, bomba, agora):
 def revelar_o_que_tinha_no_arbusto(estado, arbusto):
     """Portal, coração ou (às vezes) um item de bomba."""
     if arbusto[0] == estado.portal_escondido[0] and arbusto[1] == estado.portal_escondido[1]:
-        estado.matriz[arbusto[0]][arbusto[1]] = config.PORTAL
+        estado.matriz[arbusto[0]][arbusto[1]] = regras.PORTAL
         return
 
     for coracao in estado.coracoes_escondidos:
@@ -150,14 +152,14 @@ def revelar_o_que_tinha_no_arbusto(estado, arbusto):
 
     # só cria item se ainda der para chegar no máximo de bombas
     if estado.maximo_de_bombas + len(estado.itens) < config.BOMBAS_MAXIMO:
-        if random.random() < config.CHANCE_DE_ITEM:
+        if random.random() < regras.CHANCE_DE_ITEM:
             estado.itens.append(arbusto)
 
 
 def apagar_explosoes_antigas(estado, agora):
     explosoes_que_continuam = []
     for explosao in estado.explosoes:
-        if agora - explosao[1] < config.TEMPO_DA_EXPLOSAO:
+        if agora - explosao[1] < animacao.TEMPO_DA_EXPLOSAO:
             explosoes_que_continuam.append(explosao)
     estado.explosoes = explosoes_que_continuam
 

@@ -1,11 +1,11 @@
 """[REQUISITO] CONDIÇÃO DE DERROTA e [REQUISITO] REINÍCIO DO JOGO"""
-import config
 from entrada.mouse import mouse_em_cima
 from graficos.shaders import shader
 from graficos.desenho import desenhar_botao, desenhar_imagem
 from graficos.vao_vbo.geometria import quadrado, quadrado_gigante
 from graficos.vao_vbo.vao import criar_vao
 from logica.fases import reiniciar_fase, reiniciar_jogo
+from telas import medidas
 
 
 class TelaFimDeJogo:
@@ -16,21 +16,21 @@ class TelaFimDeJogo:
 
         self.vao_sombra = criar_vao(quadrado_gigante(linhas, colunas))
 
-        painel_topo = centro_y - config.FIM_DE_JOGO_ALTURA / 2
-        self.vao_painel = criar_vao(quadrado(centro_x - config.FIM_DE_JOGO_LARGURA / 2, painel_topo,
-                                             centro_x + config.FIM_DE_JOGO_LARGURA / 2,
-                                             centro_y + config.FIM_DE_JOGO_ALTURA / 2))
+        painel_topo = centro_y - medidas.FIM_DE_JOGO_ALTURA / 2
+        self.vao_painel = criar_vao(quadrado(centro_x - medidas.FIM_DE_JOGO_LARGURA / 2, painel_topo,
+                                             centro_x + medidas.FIM_DE_JOGO_LARGURA / 2,
+                                             centro_y + medidas.FIM_DE_JOGO_ALTURA / 2))
 
-        self.botoes_topo = painel_topo + config.BOTOES_FIM_DISTANCIA_DO_TOPO
-        self.botoes_base = self.botoes_topo + config.BOTAO_ALTURA
+        self.botoes_topo = painel_topo + medidas.BOTOES_FIM_DISTANCIA_DO_TOPO
+        self.botoes_base = self.botoes_topo + medidas.BOTAO_ALTURA
 
-        self.reiniciar_esquerda = centro_x - 0.3 - config.BOTAO_LARGURA
+        self.reiniciar_esquerda = centro_x - 0.3 - medidas.BOTAO_LARGURA
         self.reiniciar_direita = centro_x - 0.3
         self.vao_reiniciar = criar_vao(quadrado(self.reiniciar_esquerda, self.botoes_topo,
                                                 self.reiniciar_direita, self.botoes_base))
 
         self.inicio_esquerda = centro_x + 0.3
-        self.inicio_direita = centro_x + 0.3 + config.BOTAO_LARGURA
+        self.inicio_direita = centro_x + 0.3 + medidas.BOTAO_LARGURA
         self.vao_inicio = criar_vao(quadrado(self.inicio_esquerda, self.botoes_topo,
                                              self.inicio_direita, self.botoes_base))
 

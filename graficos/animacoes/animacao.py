@@ -3,6 +3,15 @@ import math
 
 import config
 
+# detalhes das animações (o tamanho do pulinho, da inclinação e do pulso fica no config.py)
+PULSOS_POR_SEGUNDO = 2      # bomba aumentando e diminuindo
+BATIDA_DO_CORACAO = 0.08    # escala do coração no chão
+BATIDAS_POR_SEGUNDO = 1.5
+PISCADAS_POR_SEGUNDO = 5    # personagem invencível
+TEMPO_DA_EXPLOSAO = 1.0     # segundos até a explosão sumir
+TEMPO_EXPLOSAO_FORTE = 0.3  # segundos em que a explosão fica inteira antes de começar a sumir
+TEMPO_AVISO_DE_FASE = 2.0   # segundos do aviso "FASE X"
+
 
 def progresso_do_passo(hora_do_passo, duracao, agora):
     """0 = acabou de sair da célula, 1 = chegou na nova."""
@@ -44,21 +53,21 @@ def efeito_de_caminhada(linha_antes, coluna_antes, linha_agora, coluna_agora, ho
 
 
 def escala_da_bomba(tempo_desde_que_soltou):
-    onda = math.sin(tempo_desde_que_soltou * config.PULSOS_POR_SEGUNDO * 2 * math.pi)
+    onda = math.sin(tempo_desde_que_soltou * PULSOS_POR_SEGUNDO * 2 * math.pi)
     return 1 + onda * config.PULSO_DA_BOMBA
 
 
 def escala_do_coracao(agora):
-    batida = math.sin(agora * config.BATIDAS_POR_SEGUNDO * 2 * math.pi)
-    return 1 + batida * config.BATIDA_DO_CORACAO
+    batida = math.sin(agora * BATIDAS_POR_SEGUNDO * 2 * math.pi)
+    return 1 + batida * BATIDA_DO_CORACAO
 
 
 def opacidade_da_explosao(tempo_passado):
-    if tempo_passado < config.TEMPO_EXPLOSAO_FORTE:
+    if tempo_passado < TEMPO_EXPLOSAO_FORTE:
         return 1
 
-    tempo_sumindo = tempo_passado - config.TEMPO_EXPLOSAO_FORTE
-    duracao_sumindo = config.TEMPO_DA_EXPLOSAO - config.TEMPO_EXPLOSAO_FORTE
+    tempo_sumindo = tempo_passado - TEMPO_EXPLOSAO_FORTE
+    duracao_sumindo = TEMPO_DA_EXPLOSAO - TEMPO_EXPLOSAO_FORTE
     opacidade = 1 - tempo_sumindo / duracao_sumindo
     if opacidade < 0:
         opacidade = 0
@@ -67,7 +76,7 @@ def opacidade_da_explosao(tempo_passado):
 
 def opacidade_do_aviso_de_fase(tempo_do_aviso):
     """Inteiro na primeira metade do tempo, sumindo na segunda."""
-    metade = config.TEMPO_AVISO_DE_FASE / 2
+    metade = TEMPO_AVISO_DE_FASE / 2
     if tempo_do_aviso <= metade:
         return 1
     return 1 - (tempo_do_aviso - metade) / metade
@@ -77,6 +86,6 @@ def personagem_aparece(agora, invencivel_ate):
     """Pisca enquanto está invencível."""
     if agora >= invencivel_ate:
         return True
-    if int(agora * config.PISCADAS_POR_SEGUNDO * 2) % 2 == 1:
+    if int(agora * PISCADAS_POR_SEGUNDO * 2) % 2 == 1:
         return False
     return True

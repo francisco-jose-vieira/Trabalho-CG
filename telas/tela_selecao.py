@@ -1,10 +1,10 @@
 import arquivos
-import config
 from entrada.mouse import mouse_em_cima
 from graficos.shaders import shader
 from graficos.desenho import desenhar_imagem
 from graficos.vao_vbo.geometria import quadrado, quadrado_gigante
 from graficos.vao_vbo.vao import criar_vao
+from telas import medidas
 
 
 class TelaSelecao:
@@ -15,11 +15,11 @@ class TelaSelecao:
 
         self.vao_sombra = criar_vao(quadrado_gigante(linhas, colunas))
 
-        painel_esquerda = centro_x - config.SELECAO_LARGURA / 2
-        painel_topo = centro_y - config.SELECAO_ALTURA / 2
+        painel_esquerda = centro_x - medidas.SELECAO_LARGURA / 2
+        painel_topo = centro_y - medidas.SELECAO_ALTURA / 2
         self.vao_painel = criar_vao(quadrado(painel_esquerda, painel_topo,
-                                             centro_x + config.SELECAO_LARGURA / 2,
-                                             centro_y + config.SELECAO_ALTURA / 2))
+                                             centro_x + medidas.SELECAO_LARGURA / 2,
+                                             centro_y + medidas.SELECAO_ALTURA / 2))
 
         self.cartoes_esquerda = []
         self.cartoes_direita = []
@@ -29,10 +29,10 @@ class TelaSelecao:
         self.vaos_personagens = []
 
         for k in range(len(arquivos.PERSONAGENS)):
-            esquerda = painel_esquerda + config.CARTAO_MARGEM_ESQUERDA + k * (config.CARTAO_LARGURA + config.CARTAO_ESPACO)
-            direita = esquerda + config.CARTAO_LARGURA
-            topo = painel_topo + config.CARTAO_DISTANCIA_DO_TOPO
-            base = topo + config.CARTAO_ALTURA
+            esquerda = painel_esquerda + medidas.CARTAO_MARGEM_ESQUERDA + k * (medidas.CARTAO_LARGURA + medidas.CARTAO_ESPACO)
+            direita = esquerda + medidas.CARTAO_LARGURA
+            topo = painel_topo + medidas.CARTAO_DISTANCIA_DO_TOPO
+            base = topo + medidas.CARTAO_ALTURA
 
             self.cartoes_esquerda.append(esquerda)
             self.cartoes_direita.append(direita)

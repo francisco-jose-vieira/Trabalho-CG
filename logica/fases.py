@@ -1,6 +1,7 @@
 import arquivos
 import config
 from logica.mapa import ler_mapa, sortear_arbustos, sortear_poderes_de_velocidade
+from logica import regras
 
 
 def preparar_fase(estado, indice):
@@ -22,15 +23,17 @@ def preparar_fase(estado, indice):
     estado.explosoes = []
     estado.coracoes_no_chao = []
 
-    estado.poderes_velocidade = sortear_poderes_de_velocidade(estado.matriz, config.QUANTIDADE_PODERES_VELOCIDADE)
+    # poderes suficientes para ir do nível inicial até o máximo
+    quantidade_de_poderes = config.VELOCIDADE_MAXIMA - config.VELOCIDADE_INICIAL
+    estado.poderes_velocidade = sortear_poderes_de_velocidade(estado.matriz, quantidade_de_poderes)
 
     # o primeiro arbusto sorteado esconde o portal, os outros escondem corações
     lugares = sortear_arbustos(estado.matriz, 1 + config.CORACOES_POR_MAPA)
     estado.portal_escondido = lugares[0]
     estado.coracoes_escondidos = lugares[1:]
 
-    estado.personagem = list(config.INICIO)
-    estado.personagem_antes = list(config.INICIO)
+    estado.personagem = list(regras.INICIO)
+    estado.personagem_antes = list(regras.INICIO)
 
 
 def reiniciar_fase(estado):
@@ -57,7 +60,7 @@ def verificar_portal(estado):
 
     linha = estado.personagem[0]
     coluna = estado.personagem[1]
-    if estado.matriz[linha][coluna] != config.PORTAL:
+    if estado.matriz[linha][coluna] != regras.PORTAL:
         return
 
     if estado.mapa_atual + 1 < len(arquivos.MAPAS):

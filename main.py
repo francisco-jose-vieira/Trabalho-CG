@@ -1,23 +1,6 @@
-"""
-Aventuras na Floresta - jogo 2D em OpenGL moderno (PyOpenGL + GLFW)
-
-Onde está cada requisito (veja também REQUISITOS.md):
-    graficos/vao_vbo/         -> VBO, VAO e os vértices dos objetos
-    graficos/shaders/         -> vertex shader, fragment shader e o código que compila
-    graficos/transformacoes/  -> matrizes (translação, rotação, escala) e projeção ortográfica
-    graficos/texturas/        -> carregar texturas
-    graficos/animacoes/       -> contas das animações
-    config.py                 -> números para a modificação ao vivo
-
-Resto do jogo:
-    logica/    -> regras do jogo        telas/  -> desenho de cada tela
-    entrada/   -> teclado e mouse       som/    -> música e efeitos
-    arquivos.py -> caminhos das imagens, mapas e shaders
-"""
 import glfw
 
 import arquivos
-import config
 from entrada import mouse, teclado
 from graficos.janela import criar_janela, limpar_tela
 from graficos.shaders import shader
@@ -38,6 +21,7 @@ from telas.tela_jogo import TelaJogo
 from telas.tela_pausa import TelaPausa
 from telas.tela_selecao import TelaSelecao
 from telas.tela_vitoria import TelaVitoria
+from telas import medidas
 
 
 def main():
@@ -45,7 +29,7 @@ def main():
     linhas = len(matriz)
     colunas = len(matriz[0])
 
-    janela = criar_janela(colunas * config.CELULA, linhas * config.CELULA, config.TITULO_DA_JANELA)
+    janela = criar_janela(colunas * medidas.CELULA, linhas * medidas.CELULA, medidas.TITULO_DA_JANELA)
     shader.criar_programa()
     texturas = Texturas()
     iniciar_som()
@@ -65,7 +49,7 @@ def main():
 
     teclado.configurar_teclado(janela, estado)
 
-    while not glfw.window_should_close(janela):
+    while not glfw.window_should_close(janela) and not estado.fechar_jogo:
         # o relógio do jogo não anda durante a pausa
         agora = tempo_de_jogo(estado)
 

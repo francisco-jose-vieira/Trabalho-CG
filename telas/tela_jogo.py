@@ -5,6 +5,7 @@ from graficos.vao_vbo.geometria import quadrado, quadrado_gigante
 from graficos.vao_vbo.vao import criar_vao
 from graficos.animacoes import animacao
 from logica.fases import portal_esta_aberto
+from logica import regras
 
 
 class TelaJogo:
@@ -28,7 +29,7 @@ class TelaJogo:
 
     def desenhar_mapa(self, estado, texturas):
         shader.posicionar(0, 0)
-        desenhar_imagem(self.vao_fundo, texturas.mapa[config.CHAO])
+        desenhar_imagem(self.vao_fundo, texturas.mapa[regras.CHAO])
 
         portal_aberto = portal_esta_aberto(estado)
         no_mapa = estado.tela_atual == "jogo" or estado.tela_atual == "pausa"
@@ -38,7 +39,7 @@ class TelaJogo:
             for j in range(self.colunas):
                 valor = estado.matriz[i][j]
 
-                if valor == config.PORTAL and no_mapa and not portal_aberto:
+                if valor == regras.PORTAL and no_mapa and not portal_aberto:
                     shader.mudar_opacidade(config.OPACIDADE_PORTAL_FECHADO)
 
                 desenhar_quadrado_numero(self.vao_mapa, numero_da_celula, texturas.mapa[valor])

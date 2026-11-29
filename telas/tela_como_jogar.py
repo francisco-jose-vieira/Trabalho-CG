@@ -1,9 +1,9 @@
-import config
 from entrada.mouse import mouse_em_cima
 from graficos.shaders import shader
 from graficos.desenho import desenhar_botao, desenhar_imagem
 from graficos.vao_vbo.geometria import quadrado, quadrado_gigante
 from graficos.vao_vbo.vao import criar_vao
+from telas import medidas
 
 
 class TelaComoJogar:
@@ -15,15 +15,15 @@ class TelaComoJogar:
         self.vao_fundo = criar_vao(quadrado(0, 0, colunas, linhas))
         self.vao_sombra = criar_vao(quadrado_gigante(linhas, colunas))
 
-        painel_topo = centro_y - config.COMO_JOGAR_ALTURA / 2
-        self.vao_painel = criar_vao(quadrado(centro_x - config.COMO_JOGAR_LARGURA / 2, painel_topo,
-                                             centro_x + config.COMO_JOGAR_LARGURA / 2,
-                                             centro_y + config.COMO_JOGAR_ALTURA / 2))
+        painel_topo = centro_y - medidas.COMO_JOGAR_ALTURA / 2
+        self.vao_painel = criar_vao(quadrado(centro_x - medidas.COMO_JOGAR_LARGURA / 2, painel_topo,
+                                             centro_x + medidas.COMO_JOGAR_LARGURA / 2,
+                                             centro_y + medidas.COMO_JOGAR_ALTURA / 2))
 
-        self.voltar_esquerda = centro_x - config.BOTAO_LARGURA / 2
-        self.voltar_direita = centro_x + config.BOTAO_LARGURA / 2
-        self.voltar_topo = painel_topo + config.VOLTAR_DISTANCIA_DO_TOPO
-        self.voltar_base = self.voltar_topo + config.BOTAO_ALTURA
+        self.voltar_esquerda = centro_x - medidas.BOTAO_LARGURA / 2
+        self.voltar_direita = centro_x + medidas.BOTAO_LARGURA / 2
+        self.voltar_topo = painel_topo + medidas.VOLTAR_DISTANCIA_DO_TOPO
+        self.voltar_base = self.voltar_topo + medidas.BOTAO_ALTURA
         self.vao_voltar = criar_vao(quadrado(self.voltar_esquerda, self.voltar_topo,
                                              self.voltar_direita, self.voltar_base))
 

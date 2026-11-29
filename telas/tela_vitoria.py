@@ -1,9 +1,9 @@
 """[REQUISITO] CONDIÇÃO DE VITÓRIA"""
-import config
 from graficos.shaders import shader
 from graficos.desenho import desenhar_imagem
 from graficos.vao_vbo.geometria import quadrado, quadrado_gigante
 from graficos.vao_vbo.vao import criar_vao
+from telas import medidas
 
 
 class TelaVitoria:
@@ -15,10 +15,10 @@ class TelaVitoria:
         self.vao_fundo = criar_vao(quadrado(0, 0, colunas, linhas))
         self.vao_sombra = criar_vao(quadrado_gigante(linhas, colunas))
 
-        painel_topo = centro_y - config.VITORIA_ALTURA / 2
-        self.vao_painel = criar_vao(quadrado(centro_x - config.VITORIA_LARGURA / 2, painel_topo,
-                                             centro_x + config.VITORIA_LARGURA / 2,
-                                             centro_y + config.VITORIA_ALTURA / 2))
+        painel_topo = centro_y - medidas.VITORIA_ALTURA / 2
+        self.vao_painel = criar_vao(quadrado(centro_x - medidas.VITORIA_LARGURA / 2, painel_topo,
+                                             centro_x + medidas.VITORIA_LARGURA / 2,
+                                             centro_y + medidas.VITORIA_ALTURA / 2))
 
         self.vao_personagem = criar_vao(quadrado(centro_x - 1.25, painel_topo + 1.6,
                                                  centro_x + 1.25, painel_topo + 4.1))

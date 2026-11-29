@@ -6,10 +6,11 @@ import random
 
 import arquivos
 import config
+from logica import regras
 
 
 def pode_andar(matriz, linha, coluna, bombas):
-    if matriz[linha][coluna] not in config.PASSAVEL:
+    if matriz[linha][coluna] not in regras.PASSAVEL:
         return False
     for bomba in bombas:
         if bomba[0] == linha and bomba[1] == coluna:

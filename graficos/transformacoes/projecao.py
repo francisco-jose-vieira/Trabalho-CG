@@ -7,8 +7,8 @@ import glfw
 import numpy as np
 from OpenGL.GL import *
 
-import config
 from graficos.shaders import shader
+from telas import medidas
 
 
 class AreaVisivel:
@@ -47,7 +47,7 @@ def ajustar_camera(janela, linhas, colunas, mostrar_barra_do_topo):
     glViewport(0, 0, largura_em_pixels, altura_em_pixels)
 
     if mostrar_barra_do_topo:
-        topo_do_mundo = -config.HUD_ALTURA
+        topo_do_mundo = -medidas.HUD_ALTURA
     else:
         topo_do_mundo = 0
     altura_do_mundo = linhas - topo_do_mundo
